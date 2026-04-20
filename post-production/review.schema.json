@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://scope-vp/schema/post-production/review.json",
+  "version": "0.1.0",
+  "type": "object",
+  "required": ["post_reviews"],
+  "properties": {
+    "post_reviews": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "take_id", "path"],
+        "properties": {
+          "id":          { "type": "string", "format": "uuid" },
+          "take_id":     { "type": "string", "format": "uuid", "description": "production take.id 참조" },
+          "scene":       { "type": "string" },
+          "shot":        { "type": "string" },
+          "take_number": { "type": "integer" },
+          "reviewed_at": { "type": "string", "format": "date-time" },
+          "reviewed_by": { "type": "string" },
+          "path":        { "type": "string", "enum": ["VFX", "EDIT"] },
+          "vfx": {
+            "type": "object",
+            "properties": {
+              "required":   { "type": "boolean" },
+              "types":      { "type": "array", "items": { "type": "string", "enum": ["CHROMA", "CG_ADD", "MATTE", "CLEANUP", "OTHER"] } },
+              "priority":   { "type": "string", "enum": ["HIGH", "MEDIUM", "LOW"] },
+              "vendor":     { "type": "string" },
+              "supervisor": { "type": "string" },
+              "notes":      { "type": "string" },
+              "deadline":   { "type": "string", "format": "date-time" }
+            }
+          },
+          "edit": {
+            "type": "object",
+            "properties": {
+              "direct":          { "type": "boolean" },
+              "ocio_profile":    { "type": "string" },
+              "delivery_format": { "type": "string" },
+              "notes":           { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,247 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://scope-vp/schema/production/session.json",
+  "version": "0.1.0",
+  "type": "object",
+  "required": ["session", "takes"],
+  "properties": {
+    "session": {
+      "type": "object",
+      "required": ["id", "production", "date"],
+      "properties": {
+        "id":         { "type": "string", "format": "uuid" },
+        "production": { "type": "string" },
+        "episode":    { "type": "string" },
+        "date":       { "type": "string", "format": "date" },
+        "studio":     { "type": "string" },
+        "stage":      { "type": "string" },
+        "crew": {
+          "type": "object",
+          "properties": {
+            "vp_technician": { "type": "string" },
+            "dp":            { "type": "string" },
+            "director":      { "type": "string" }
+          }
+        }
+      }
+    },
+    "takes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "scene", "shot", "take_number", "status"],
+        "properties": {
+          "id":           { "type": "string", "format": "uuid" },
+          "shot_id":      { "type": "string", "format": "uuid", "description": "pre-production shot.id 참조" },
+          "scene":        { "type": "string" },
+          "shot":         { "type": "string" },
+          "take_number":  { "type": "integer", "minimum": 1 },
+          "timecode_in":  { "type": "string" },
+          "timecode_out": { "type": "string" },
+          "status":       { "type": "string", "enum": ["OK", "NG", "CIRCLE"] },
+          "post_path":    { "type": "string", "enum": ["VFX", "EDIT"] },
+          "notes":        { "type": "string" },
+          "thumbnail": {
+            "type": "object",
+            "properties": {
+              "inner_frustum": { "type": "string", "format": "uri" },
+              "ndc":           { "type": "string", "format": "uri" }
+            }
+          },
+          "camera": {
+            "type": "object",
+            "properties": {
+              "body": {
+                "type": "object",
+                "properties": {
+                  "manufacturer": { "type": "string" },
+                  "model":        { "type": "string" },
+                  "serial":       { "type": "string" },
+                  "sensor_size":  { "type": "string" },
+                  "resolution":   { "type": "array", "items": {"type":"integer"}, "minItems": 2, "maxItems": 2 }
+                }
+              },
+              "lens": {
+                "type": "object",
+                "properties": {
+                  "manufacturer":      { "type": "string" },
+                  "model":             { "type": "string" },
+                  "focal_length_mm":   { "type": "number" },
+                  "aperture":          { "type": "number" },
+                  "focus_distance_cm": { "type": "number" },
+                  "nd_filter":         { "type": "integer" }
+                }
+              },
+              "exposure": {
+                "type": "object",
+                "properties": {
+                  "shutter_angle":   { "type": "number" },
+                  "iso":             { "type": "integer" },
+                  "white_balance_k": { "type": "integer" },
+                  "tint":            { "type": "number" }
+                }
+              },
+              "transform": {
+                "type": "object",
+                "properties": {
+                  "position": { "type": "object", "properties": { "x": {"type":"number"}, "y": {"type":"number"}, "z": {"type":"number"} } },
+                  "rotation": { "type": "object", "properties": { "pitch": {"type":"number"}, "yaw": {"type":"number"}, "roll": {"type":"number"} } }
+                }
+              }
+            }
+          },
+          "tracking": {
+            "type": "object",
+            "properties": {
+              "system":               { "type": "string" },
+              "source_name":          { "type": "string" },
+              "latency_ms":           { "type": "number" },
+              "timecode_source":      { "type": "string", "enum": ["LTC", "INTERNAL"] },
+              "frame_rate":           { "type": "number" },
+              "last_calibration":     { "type": "string", "format": "date-time" },
+              "calibration_error_mm": { "type": "number" },
+              "transform": {
+                "type": "object",
+                "properties": {
+                  "position": { "type": "object", "properties": { "x": {"type":"number"}, "y": {"type":"number"}, "z": {"type":"number"} } },
+                  "rotation": { "type": "object", "properties": { "pitch": {"type":"number"}, "yaw": {"type":"number"}, "roll": {"type":"number"} } }
+                }
+              }
+            }
+          },
+          "icvfx": {
+            "type": "object",
+            "properties": {
+              "inner_frustum": {
+                "type": "object",
+                "properties": {
+                  "size_ratio": { "type": "number" },
+                  "overscan":   { "type": "number" },
+                  "soft_edge":  { "type": "number" }
+                }
+              },
+              "color_grading": {
+                "type": "object",
+                "properties": {
+                  "ocio_profile": { "type": "string" },
+                  "ocio_display": { "type": "string" },
+                  "ocio_view":    { "type": "string" },
+                  "post_process_volume": {
+                    "type": "object",
+                    "properties": {
+                      "temperature_k":         { "type": "number" },
+                      "tint":                  { "type": "number" },
+                      "saturation":            { "type": "number" },
+                      "contrast":              { "type": "number" },
+                      "gamma":                 { "type": "number" },
+                      "gain":                  { "type": "number" },
+                      "shadows":               { "type": "number" },
+                      "midtones":              { "type": "number" },
+                      "highlights":            { "type": "number" },
+                      "exposure_compensation": { "type": "number" }
+                    }
+                  }
+                }
+              },
+              "light_cards": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name":         { "type": "string" },
+                    "brightness":   { "type": "number" },
+                    "color_temp_k": { "type": "integer" },
+                    "uv_position":  { "type": "object", "properties": { "u": {"type":"number"}, "v": {"type":"number"} } }
+                  }
+                }
+              },
+              "chromakey": {
+                "type": "object",
+                "properties": {
+                  "enabled":     { "type": "boolean" },
+                  "color_range": { "type": "object" }
+                }
+              }
+            }
+          },
+          "ndisplay": {
+            "type": "object",
+            "properties": {
+              "config_file_path": { "type": "string" },
+              "config_snapshot":  { "type": "object" },
+              "frame_rate":       { "type": "number" },
+              "genlock":          { "type": "boolean" },
+              "nodes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name":          { "type": "string" },
+                    "ip":            { "type": "string", "format": "ipv4" },
+                    "resolution":    { "type": "array", "items": {"type":"integer"}, "minItems": 2, "maxItems": 2 },
+                    "render_offset": { "type": "object", "properties": { "x": {"type":"integer"}, "y": {"type":"integer"} } }
+                  }
+                }
+              },
+              "color_correction": {
+                "type": "object",
+                "properties": {
+                  "ocio_profile":        { "type": "string" },
+                  "color_temp_offset_k": { "type": "integer" },
+                  "gamma":               { "type": "number" }
+                }
+              }
+            }
+          },
+          "led_wall": {
+            "type": "object",
+            "properties": {
+              "manufacturer":     { "type": "string" },
+              "pixel_pitch_mm":   { "type": "number" },
+              "panel_resolution": { "type": "array", "items": {"type":"integer"}, "minItems": 2, "maxItems": 2 },
+              "calibrated_nit":   { "type": "number" },
+              "processing_mode":  { "type": "string" }
+            }
+          },
+          "ue5_scene": {
+            "type": "object",
+            "properties": {
+              "project": { "type": "string" },
+              "level":   { "type": "string" },
+              "lighting": {
+                "type": "object",
+                "properties": {
+                  "sky_light": {
+                    "type": "object",
+                    "properties": {
+                      "intensity":    { "type": "number" },
+                      "color_temp_k": { "type": "integer" },
+                      "hdri_source":  { "type": "string" }
+                    }
+                  },
+                  "directional_light": {
+                    "type": "object",
+                    "properties": {
+                      "intensity":    { "type": "number" },
+                      "color_temp_k": { "type": "integer" },
+                      "pitch":        { "type": "number" },
+                      "yaw":          { "type": "number" }
+                    }
+                  }
+                }
+              },
+              "post_process": {
+                "type": "object",
+                "properties": {
+                  "exposure":           { "type": "number" },
+                  "bloom_intensity":    { "type": "number" },
+                  "vignette_intensity": { "type": "number" }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

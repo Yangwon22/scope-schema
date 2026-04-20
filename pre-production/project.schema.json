@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://scope-vp/schema/pre-production/project.json",
+  "version": "0.1.0",
+  "type": "object",
+  "required": ["project", "shots"],
+  "properties": {
+    "project": {
+      "type": "object",
+      "required": ["id", "title", "created_at"],
+      "properties": {
+        "id":                 { "type": "string", "format": "uuid" },
+        "title":              { "type": "string" },
+        "production_company": { "type": "string" },
+        "created_at":         { "type": "string", "format": "date-time" },
+        "updated_at":         { "type": "string", "format": "date-time" },
+        "crew": {
+          "type": "object",
+          "properties": {
+            "vp_supervisor": { "type": "string" },
+            "vp_technician": { "type": "string" },
+            "director":      { "type": "string" },
+            "dp":            { "type": "string" }
+          }
+        },
+        "stage": {
+          "type": "object",
+          "properties": {
+            "studio":          { "type": "string" },
+            "tracking_system": { "type": "string" },
+            "ndisplay_nodes":  { "type": "integer" },
+            "led_wall": {
+              "type": "object",
+              "properties": {
+                "manufacturer":     { "type": "string" },
+                "pixel_pitch_mm":   { "type": "number" },
+                "total_resolution": { "type": "array", "items": { "type": "integer" }, "minItems": 2, "maxItems": 2 },
+                "calibrated_nit":   { "type": "number" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "shots": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "scene", "shot"],
+        "properties": {
+          "id":             { "type": "string", "format": "uuid" },
+          "scene":          { "type": "string" },
+          "shot":           { "type": "string" },
+          "description":    { "type": "string" },
+          "status":         { "type": "string", "enum": ["PLANNED", "IN_PROGRESS", "DONE"] },
+          "stage_override": { "type": ["object", "null"] },
+          "previz": {
+            "type": "object",
+            "properties": {
+              "source":                    { "type": "string", "enum": ["STAGEFORGE", "MANUAL"] },
+              "stageforge_export_version": { "type": "string" },
+              "thumbnail":                 { "type": "string", "format": "uri" },
+              "camera": {
+                "type": "object",
+                "properties": {
+                  "model":             { "type": "string" },
+                  "focal_length_mm":   { "type": "number" },
+                  "sensor_size":       { "type": "string" },
+                  "fov":               { "type": "number" },
+                  "focus_distance_cm": { "type": "number" },
+                  "position": { "type": "object", "properties": { "x": {"type":"number"}, "y": {"type":"number"}, "z": {"type":"number"} } },
+                  "rotation": { "type": "object", "properties": { "pitch": {"type":"number"}, "yaw": {"type":"number"}, "roll": {"type":"number"} } }
+                }
+              },
+              "stage_layout": {
+                "type": "object",
+                "properties": {
+                  "led_wall_width_m":  { "type": "number" },
+                  "led_wall_height_m": { "type": "number" },
+                  "camera_distance_m": { "type": "number" },
+                  "ceiling_led":       { "type": "boolean" },
+                  "floor_led":         { "type": "boolean" }
+                }
+              },
+              "ue5": {
+                "type": "object",
+                "properties": {
+                  "project":  { "type": "string" },
+                  "level":    { "type": "string" },
+                  "sequence": { "type": "string" }
+                }
+              }
+            }
+          },
+          "ai_assets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "type", "name", "model", "status"],
+              "properties": {
+                "id":         { "type": "string", "format": "uuid" },
+                "type":       { "type": "string", "enum": ["3D_OBJECT", "TEXTURE", "MOTION"] },
+                "name":       { "type": "string" },
+                "prompt":     { "type": "string" },
+                "model":      { "type": "string", "enum": ["Hunyuan3D", "Kimodo", "other"] },
+                "output_url": { "type": "string", "format": "uri" },
+                "created_at": { "type": "string", "format": "date-time" },
+                "status":     { "type": "string", "enum": ["GENERATING", "DONE", "FAILED"] }
+              }
+            }
+          },
+          "storyboard": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "panel_index"],
+              "properties": {
+                "id":               { "type": "string", "format": "uuid" },
+                "panel_index":      { "type": "integer", "minimum": 0 },
+                "prompt":           { "type": "string" },
+                "image_url":        { "type": "string", "format": "uri" },
+                "camera_direction": { "type": "string", "enum": ["WIDE", "MEDIUM", "CLOSE", "ECU"] },
+                "camera_movement":  { "type": "string", "enum": ["STATIC", "PAN", "TILT", "DOLLY", "CRANE"] },
+                "notes":            { "type": "string" },
+                "created_at":       { "type": "string", "format": "date-time" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
